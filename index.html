@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
+
+        body {
+            font-family: "Space Grotesk", sans-serif;
+            background: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .app {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px 0 0 5px;
+            outline: none;
+            font-family: "Space Grotesk", sans-serif;
+        }
+
+        button {
+            width: 100px;
+            padding: 12px 10px;
+            border: none;
+            background: #2ec264;
+            color: white;
+            cursor: pointer;
+            border-radius: 0 3px 3px 0;
+            font-family: "Space Grotesk", sans-serif;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #334155;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .left {
+            display: flex;
+            align-items: center;
+        }
+
+        .left input {
+            margin-right: 10px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .delete {
+            background: #ffffff;
+            border: none;
+            color: #004268;
+            padding: 10px 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+        <h1>📝 To-Do List</h1>
+
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Add a task...">
+            <button onclick="addTask()">Add</button>
+        </div>
+
+        <ul id="taskList"></ul>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function renderTasks() {
+            const list = document.getElementById("taskList");
+            list.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+                const li = document.createElement("li");
+
+                const leftDiv = document.createElement("div");
+                leftDiv.className = "left";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = task.completed;
+
+                const span = document.createElement("span");
+                span.innerText = task.text;
+                if (task.completed) span.classList.add("completed");
+
+                checkbox.addEventListener("change", () => {
+                    tasks[index].completed = checkbox.checked;
+                    saveTasks();
+                    renderTasks();
+                });
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.innerText = "Delete";
+                deleteBtn.className = "delete";
+                deleteBtn.onclick = () => {
+                    tasks.splice(index, 1);
+                    saveTasks();
+                    renderTasks();
+                };
+
+                leftDiv.appendChild(checkbox);
+                leftDiv.appendChild(span);
+
+                li.appendChild(leftDiv);
+                li.appendChild(deleteBtn);
+
+                list.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            const input = document.getElementById("taskInput");
+            const text = input.value.trim();
+
+            if (text === "") return;
+
+            tasks.push({ text: text, completed: false });
+            saveTasks();
+            renderTasks();
+
+            input.value = "";
+        }
+
+        renderTasks();
+    </script>
+
+</body>
+
+</html>
